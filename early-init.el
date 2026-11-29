@@ -1,4 +1,6 @@
-;;; early-init.el --- Early Init -*- lexical-binding: t; -*-
+;;; early-init.el --- minimal-emacs.d early-init.el -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2024-2026 James Cherti | https://www.jamescherti.com/contact/
 
 ;; Author: James Cherti <https://www.jamescherti.com/contact/>
 ;; URL: https://github.com/jamescherti/minimal-emacs.d

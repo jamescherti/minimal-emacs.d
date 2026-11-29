@@ -1,4 +1,6 @@
-;;; init.el --- Init -*- lexical-binding: t; -*-
+;;; init.el --- minimal-emacs.d init.el -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2024-2026 James Cherti | https://www.jamescherti.com/contact/
 
 ;; Author: James Cherti <https://www.jamescherti.com/contact/>
 ;; URL: https://github.com/jamescherti/minimal-emacs.d

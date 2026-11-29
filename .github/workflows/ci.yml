@@ -1,5 +1,23 @@
 ---
 #
+# Copyright (C) 2024-2026 James Cherti | https://www.jamescherti.com/contact/
+#
+# Author: James Cherti <https://www.jamescherti.com/contact/>
+# URL: https://github.com/jamescherti/minimal-emacs.d
+# Package-Requires: ((emacs "29.1"))
+# Keywords: maint
+# Version: 1.5.2
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Commentary:
+# -----------
+# The minimal-emacs.d project is a lightweight and optimized Emacs base (init.el
+# and early-init.el) that gives you full control over your configuration. It
+# provides better defaults, an optimized startup, and a clean foundation for
+# building your own vanilla Emacs setup.
+#
+# License
+# -------
 # This file is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation; either version 2, or (at your option)
@@ -15,9 +33,22 @@
 #
 
 name: CI
-on:
-  - workflow_dispatch
-  - pull_request
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -29,10 +60,7 @@ jobs:
           - 29.4
           - 30.1
           - 31.1
-        python-version:
-          - 3.11
     steps:
-      # Cask
       - uses: actions/checkout@v4
 
       - uses: jamescherti/setup-emacs@master
@@ -40,7 +68,60 @@ jobs:
           version: ${{ matrix.emacs-version }}
 
       - name: Compile
+        shell: bash
         run: |
-          LISP_ERR_ON_WARN="(setq byte-compile-error-on-warn t) (setq byte-compile-warnings '(not obsolete free-vars))"
-          emacs -batch -L . --eval "(progn $LISP_ERR_ON_WARN )"  -f batch-byte-compile early-init.el
-          emacs -batch -L . --eval "(progn $LISP_ERR_ON_WARN (load \"early-init.el\" nil t t) )" -f batch-byte-compile init.el
+          lisp_opts="(setq byte-compile-error-on-warn t
+                           byte-compile-warnings '(not free-vars))"
+          emacs -Q --batch -L . \
+            -f batch-byte-compile early-init.el
+          emacs -Q --batch -L . \
+            --eval "(progn (load \"early-init.el\" nil t t))" \
+            -f batch-byte-compile init.el
+
+      - name: Test
+        shell: bash
+        run: |
+          set -x
+
+          # sudo apt-get update
+          #     sudo apt-get install -y --no-install-recommends \
+          #       build-essential \
+          #       cmake \
+          #       libtool-bin \
+          #       libvterm-dev
+
+          # Run all tests
+          # emacs -Q --batch -l .github/tests-minimal-emacs.el \
+          #   -f ert-run-tests-batch-and-exit
+
+          # Run tests
+          TESTS=(minimal-emacs--early-init-byte-compiles
+                 minimal-emacs--init-byte-compiles
+                 minimal-emacs--line-count-consistency
+                 minimal-emacs--feature-consistency)
+
+          for test_name in "${TESTS[@]}"; do
+            emacs -Q --batch -l .github/tests-minimal-emacs.el \
+              --eval "(ert-run-tests-batch-and-exit '$test_name)"
+          done
+
+          emacs -Q --batch -l .github/tests-minimal-emacs.el \
+            --eval "(minimal-emacs--extract-from-readme)"
+
+          echo '(setq use-package-always-ensure t)' > post-early-init.el
+
+          emacs -Q --batch --init-directory "." -l early-init.el -l init.el
+
+          # Byte compile pre-early-init.el and post-init.el
+          emacs -Q --batch -l .github/tests-minimal-emacs.el \
+            --eval '(progn
+                      (let ((elpa-dir (expand-file-name "var/elpa")))
+                        (when (file-directory-p elpa-dir)
+                          (let ((default-directory (file-name-as-directory elpa-dir)))
+                            (normal-top-level-add-to-load-path
+                              (seq-filter (lambda (entry)
+                                            (file-directory-p
+                                              (expand-file-name entry default-directory)))
+                                (directory-files default-directory nil "^[^.]")))))))' \
+            -L ./var \
+            --eval "(ert-run-tests-batch-and-exit 'minimal-emacs--readme-byte-compiles)"
