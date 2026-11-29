@@ -700,8 +700,6 @@ For instance, to switch to a another theme than the default one, add the followi
 <!-- post-init.el:begin -->
 ```emacs-lisp
 (let ((inhibit-redisplay t))
-  ;; Disable all active themes
-  (mapc #'disable-theme custom-enabled-themes)
   ;; Load the built-in theme
   (load-theme 'modus-operandi t))
 ```
@@ -751,16 +749,33 @@ Configuring Vim keybindings in Emacs can greatly enhance your editing efficiency
 ;; Uncomment the following if you are using undo-fu
 ;; (setq evil-undo-system 'undo-fu)
 
+;; It has to be defined before evil and evil-collection
+(eval-and-compile
+  (setq evil-want-integration t)
+  (setq evil-want-keybinding nil))
+
 ;; Vim emulation
 (use-package evil
+  :demand t
   :commands (evil-mode
              evil-select-search-module
-             evil-define-operator
-             evil-define-key)
+             evil-define-key*
+             evil-set-undo-system)
   :init
-  ;; It has to be defined before evil
-  (setq evil-want-integration t)
-  (setq evil-want-keybinding nil)
+  ;; Enable fine-grained undo behavior
+  (setq evil-want-fine-undo t)
+
+  ;; Disable wrapping of search around buffer
+  (setq evil-search-wrap nil)
+
+  ;; Allow C-h to delete in insert state
+  (setq evil-want-C-h-delete t)
+
+  ;; Enable C-u to delete back to indentation in insert state
+  (setq evil-want-C-u-delete t)
+
+  ;; Whether Y yanks to the end of the line
+  (setq evil-want-Y-yank-to-eol t)
 
   ;; Make :s in visual mode operate only on the actual visual selection
   ;; (character or block), instead of the full lines covered by the selection
@@ -778,31 +793,22 @@ Configuring Vim keybindings in Emacs can greatly enhance your editing efficiency
   (setq evil-move-cursor-back nil)
   ;; Make `v$` exclude the final newline
   (setq evil-v$-excludes-newline t)
-  ;; Enable fine-grained undo behavior
-  (setq evil-want-fine-undo t)
-  ;; Disable wrapping of search around buffer
-  (setq evil-search-wrap nil)
-  ;; Allow C-h to delete in insert state
-  (setq evil-want-C-h-delete t)
-  ;; Enable C-u to delete back to indentation in insert state
-  (setq evil-want-C-u-delete t)
-  ;; Whether Y yanks to the end of the line
-  (setq evil-want-Y-yank-to-eol t)
-
-  ;; Start `evil-mode'
-  (evil-mode 1)
 
   :config
   ;; Occasionally, `evil' fails to respect `evil-search-module' when it is
   ;; defined inside the :custom block. This fix ensures the search module
   ;; is correctly set to `evil-search'.
   (setq evil-search-module 'evil-search)
-  (evil-select-search-module 'evil-search-module 'evil-search))
+  (evil-select-search-module 'evil-search-module 'evil-search)
+
+  ;; Start `evil-mode'
+  (evil-mode 1))
 
 (use-package evil-collection
+  :demand t
   :after evil
   :commands evil-collection-init
-  :init
+  :config
   ;; It has to be defined before evil-collection
   (setq evil-collection-setup-minibuffer t)
   (evil-collection-init))
@@ -843,8 +849,9 @@ The `evil-surround` package simplifies handling surrounding characters, such as 
 ;; using S" or gS".
 (use-package evil-surround
   :after evil
+  :demand t
   :commands global-evil-surround-mode
-  :init
+  :config
   (setq evil-surround-pairs-alist
         '((?\( . ("(" . ")"))
           (?\[ . ("[" . "]"))
@@ -1476,7 +1483,7 @@ To configure **treemacs**, add the following to `~/.emacs.d/post-init.el`:
   (with-eval-after-load 'winum
     (define-key winum-keymap (kbd "M-0") #'treemacs-select-window))
 
-  :init
+  :config
   (setq treemacs-collapse-dirs                   (if treemacs-python-executable 3 0)
         treemacs-deferred-git-apply-delay        0.5
         treemacs-directory-name-transformer      #'identity
@@ -1719,7 +1726,7 @@ To configure **inhibit-mouse**, add the following to `~/.emacs.d/post-init.el`:
 ;; - Reinforce a keyboard-centric workflow by discouraging reliance on the mouse
 ;;   for navigation.
 (use-package inhibit-mouse
-  :commands (inhibit-mouse-mode)
+  :commands inhibit-mouse-mode
   :init
   (if (daemonp)
       (add-hook 'server-after-make-frame-hook #'inhibit-mouse-mode)
@@ -2350,16 +2357,13 @@ NOTE: Using `straight.el` or Elpaca is **optional**. Emacs already has a built-i
 
 Elpaca is a modern, asynchronous package manager for Emacs designed to be a drop-in replacement for `package.el` and `straight.el`, with enhanced performance and flexibility. Unlike traditional Emacs package managers, Elpaca installs packages asynchronously, allowing Emacs to remain responsive during installation and updates.
 
-Add to `~/.emacs.d/pre-early-init.el`:
+And [add the Elpaca bootstrap code](https://github.com/progfolio/elpaca?tab=readme-ov-file#installer) to `~/.emacs.d/pre-init.el`:
 ```elisp
 ;; By default, minimal-emacs-package-initialize-and-refresh is set to t, which
 ;; makes minimal-emacs.d call the built-in package manager. Since Elpaca will
 ;; replace the package manager, there is no need to call it.
 (setq minimal-emacs-package-initialize-and-refresh nil)
-```
 
-And [add the Elpaca bootstrap code](https://github.com/progfolio/elpaca?tab=readme-ov-file#installer) to `~/.emacs.d/pre-init.el`:
-```elisp
 ;; Elpaca bootstrap
 (defvar elpaca-installer-version 0.12)
 (defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
@@ -2421,6 +2425,11 @@ The *straight.el* package is a declarative package manager for Emacs that aims t
 
 [Add the straight.el bootstrap code](https://github.com/radian-software/straight.el?tab=readme-ov-file#getting-started) to `~/.emacs.d/pre-init.el`:
 ``` emacs-lisp
+;; By default, minimal-emacs-package-initialize-and-refresh is set to t, which
+;; makes minimal-emacs.d call the built-in package manager. Since Elpaca will
+;; replace the package manager, there is no need to call it.
+(setq minimal-emacs-package-initialize-and-refresh nil)
+
 ;; Straight bootstrap
 (defvar bootstrap-version)
 (let ((bootstrap-file
