@@ -94,7 +94,9 @@ jobs:
           # emacs -Q --batch -l .github/tests-minimal-emacs.el \
           #   -f ert-run-tests-batch-and-exit
 
+          #--------------------------------------------------------------------
           # Run tests
+          #--------------------------------------------------------------------
           TESTS=(minimal-emacs--early-init-byte-compiles
                  minimal-emacs--init-byte-compiles
                  minimal-emacs--line-count-consistency
@@ -105,6 +107,9 @@ jobs:
               --eval "(ert-run-tests-batch-and-exit '$test_name)"
           done
 
+          #--------------------------------------------------------------------
+          # Run early-init.el and init.el: use-package
+          #--------------------------------------------------------------------
           emacs -Q --batch -l .github/tests-minimal-emacs.el \
             --eval "(minimal-emacs--extract-from-readme)"
 
@@ -112,16 +117,130 @@ jobs:
 
           emacs -Q --batch --init-directory "." -l early-init.el -l init.el
 
-          # Byte compile pre-early-init.el and post-init.el
-          emacs -Q --batch -l .github/tests-minimal-emacs.el \
-            --eval '(progn
-                      (let ((elpa-dir (expand-file-name "var/elpa")))
-                        (when (file-directory-p elpa-dir)
-                          (let ((default-directory (file-name-as-directory elpa-dir)))
-                            (normal-top-level-add-to-load-path
-                              (seq-filter (lambda (entry)
-                                            (file-directory-p
-                                              (expand-file-name entry default-directory)))
-                                (directory-files default-directory nil "^[^.]")))))))' \
-            -L ./var \
-            --eval "(ert-run-tests-batch-and-exit 'minimal-emacs--readme-byte-compiles)"
+          #--------------------------------------------------------------------
+          # Byte compile
+          #--------------------------------------------------------------------
+          test_byte_compile() {
+            emacs -Q --batch -l .github/tests-minimal-emacs.el \
+              --eval '(progn
+                        (let ((elpa-dir (expand-file-name "var/elpa")))
+                          (when (file-directory-p elpa-dir)
+                            (let ((default-directory (file-name-as-directory elpa-dir)))
+                              (normal-top-level-add-to-load-path
+                                (seq-filter (lambda (entry)
+                                              (file-directory-p
+                                                (expand-file-name entry default-directory)))
+                                  (directory-files default-directory nil "^[^.]")))))))' \
+              -L ./var \
+              --eval "(ert-run-tests-batch-and-exit 'minimal-emacs--readme-byte-compiles)"
+          }
+
+          test_byte_compile
+
+          #--------------------------------------------------------------------
+          # Run early-init.el and init.el: elpaca
+          #--------------------------------------------------------------------
+          cleanup() {
+            rm -f pre-init.el
+            rm -fr var
+            find -name '*.elc' -delete
+          }
+
+          cleanup
+
+          {
+            echo '(setq minimal-emacs-package-initialize-and-refresh nil)'
+            echo ''
+            echo ';; Elpaca bootstrap'
+            echo '(defvar elpaca-installer-version 0.12)'
+            echo '(defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))'
+            echo '(defvar elpaca-builds-directory (expand-file-name "builds/" elpaca-directory))'
+            echo '(defvar elpaca-sources-directory (expand-file-name "sources/" elpaca-directory))'
+            echo '(defvar elpaca-order '\''(elpaca :repo "https://github.com/progfolio/elpaca.git"'
+            echo '                              :ref nil :depth 1 :inherit ignore'
+            echo '                              :files (:defaults "elpaca-test.el" (:exclude "extensions"))'
+            echo '                              :build (:not elpaca-activate)))'
+            echo '(let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))'
+            echo '       (build (expand-file-name "elpaca/" elpaca-builds-directory))'
+            echo '       (order (cdr elpaca-order))'
+            echo '       (default-directory repo))'
+            echo '  (add-to-list '\''load-path (if (file-exists-p build) build repo))'
+            echo '  (unless (file-exists-p repo)'
+            echo '    (make-directory repo t)'
+            echo '    (when (<= emacs-major-version 28) (require '\''subr-x))'
+            echo '    (condition-case-unless-debug err'
+            echo '        (if-let* ((buffer (pop-to-buffer-same-window "*elpaca-bootstrap*"))'
+            echo '                  ((zerop (apply #'\''call-process `("git" nil ,buffer t "clone"'
+            echo '                                                  ,@(when-let* ((depth (plist-get order :depth)))'
+            echo '                                                      (list (format "--depth=%d" depth) "--no-single-branch"))'
+            echo '                                                  ,(plist-get order :repo) ,repo))))'
+            echo '                  ((zerop (call-process "git" nil buffer t "checkout"'
+            echo '                                        (or (plist-get order :ref) "--"))))'
+            echo '                  (emacs (concat invocation-directory invocation-name))'
+            echo '                  ((zerop (call-process emacs nil buffer nil "-Q" "-L" "." "--batch"'
+            echo '                                        "--eval" "(byte-recompile-directory \".\" 0 '\''force)")))'
+            echo '                  ((require '\''elpaca))'
+            echo '                  ((elpaca-generate-autoloads "elpaca" repo)))'
+            echo '            (progn (message "%s" (buffer-string)) (kill-buffer buffer))'
+            echo '          (error "%s" (with-current-buffer buffer (buffer-string))))'
+            echo '      ((error) (warn "%s" err) (delete-directory repo '\''recursive))))'
+            echo '  (unless (require '\''elpaca-autoloads nil t)'
+            echo '    (require '\''elpaca)'
+            echo '    (elpaca-generate-autoloads "elpaca" repo)'
+            echo '    (let ((load-source-file-function nil)) (load "./elpaca-autoloads"))))'
+            echo '(add-hook '\''after-init-hook #'\''elpaca-process-queues)'
+            echo '(elpaca `(,@elpaca-order))'
+            echo ''
+            echo ';; Enable '\''elpaca-no-symlink-mode'\'' on Windows, as symlink creation'
+            echo ';; often fails without Administrator privileges or Developer Mode.'
+            echo '(when (eq system-type '\''windows-nt)'
+            echo '  (elpaca-no-symlink-mode 1))'
+            echo ''
+            echo ';; Install use-package support'
+            echo '(elpaca elpaca-use-package'
+            echo '  ;; Enable use-package :ensure support for Elpaca.'
+            echo '  (elpaca-use-package-mode))'
+          } > pre-init.el
+
+          emacs -Q --batch --init-directory "." -l early-init.el -l init.el
+
+          #--------------------------------------------------------------------
+          # Run early-init.el and init.el: use-package
+          #--------------------------------------------------------------------
+          cleanup
+
+          {
+            echo ';;; pre-early-init.el --- User customization loaded before early-init.el -*- lexical-binding: t; -*-'
+            echo ''
+            echo ';;; Commentary:'
+            echo ''
+            echo ';;; Code:'
+            echo ''
+            echo '(setq minimal-emacs-package-initialize-and-refresh nil)'
+            echo ''
+            echo '(defvar bootstrap-version)'
+            echo '(let ((bootstrap-file'
+            echo '       (expand-file-name'
+            echo '        "straight/repos/straight.el/bootstrap.el"'
+            echo '        (or (bound-and-true-p straight-base-dir)'
+            echo '            user-emacs-directory)))'
+            echo '      (bootstrap-version 7))'
+            echo '  (unless (file-exists-p bootstrap-file)'
+            echo '    (with-current-buffer'
+            echo '        (url-retrieve-synchronously'
+            echo '         "https://raw.githubusercontent.com/radian-software/straight.el/develop/install.el"'
+            echo '         '\''silent '\''inhibit-cookies)'
+            echo '      (goto-char (point-max))'
+            echo '      (eval-print-last-sexp)))'
+            echo '  (load bootstrap-file nil '\''nomessage))'
+            echo ''
+            echo '(setq straight-use-package-by-default t)'
+            echo ''
+            echo ';; Local variables:'
+            echo ';; byte-compile-warnings: (not free-vars)'
+            echo ';; End:'
+            echo ''
+            echo ';;; pre-early-init.el ends here'
+          } > pre-init.el
+
+          emacs -Q --batch --init-directory "." -l early-init.el -l init.el

@@ -701,11 +701,11 @@ For instance, to switch to a another theme than the default one, add the followi
 ```emacs-lisp
 (let ((inhibit-redisplay t))
   ;; Load the built-in theme
-  (load-theme 'modus-operandi t))
+  (load-theme 'modus-vivendi t))
 ```
 <!-- post-init.el:end -->
 
-(If you prefer dark themes, replace `modus-operandi` with `modus-vivendi`.)
+(If you prefer light themes, replace `modus-vivendi` with `modus-operandi`.)
 
 Emacs includes several built-in themes that you can use without installing additional packages:
 
