@@ -750,9 +750,8 @@ Configuring Vim keybindings in Emacs can greatly enhance your editing efficiency
 ;; (setq evil-undo-system 'undo-fu)
 
 ;; It has to be defined before evil and evil-collection
-(eval-and-compile
-  (setq evil-want-integration t)
-  (setq evil-want-keybinding nil))
+(setq evil-want-integration t)
+(setq evil-want-keybinding nil)
 
 ;; Vim emulation
 (use-package evil
@@ -765,9 +764,6 @@ Configuring Vim keybindings in Emacs can greatly enhance your editing efficiency
   ;; Enable fine-grained undo behavior
   (setq evil-want-fine-undo t)
 
-  ;; Disable wrapping of search around buffer
-  (setq evil-search-wrap nil)
-
   ;; Allow C-h to delete in insert state
   (setq evil-want-C-h-delete t)
 
@@ -776,6 +772,9 @@ Configuring Vim keybindings in Emacs can greatly enhance your editing efficiency
 
   ;; Whether Y yanks to the end of the line
   (setq evil-want-Y-yank-to-eol t)
+
+  ;; Disable wrapping of search around buffer
+  (setq evil-search-wrap nil)
 
   ;; Make :s in visual mode operate only on the actual visual selection
   ;; (character or block), instead of the full lines covered by the selection
