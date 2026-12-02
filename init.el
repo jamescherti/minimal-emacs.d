@@ -177,6 +177,8 @@
 ;;; Tramp
 
 (setq tramp-verbose 1
+      tramp-use-scp-direct-remote-copying t
+      tramp-copy-size-limit (* 2 1024 1024)
       remote-file-name-inhibit-cache 50
       ;; Disable lockfiles and auto-saves for remote files to eliminate lag
       remote-file-name-inhibit-locks t
