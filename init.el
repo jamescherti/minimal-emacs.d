@@ -155,6 +155,9 @@
       ;; change. Benefit: you never lose bookmarks if Emacs crashes.
       bookmark-save-flag 1
 
+      ;; Disable bookmark fringe icon to reduce visual clutter.
+      bookmark-fringe-mark nil
+
       uniquify-buffer-name-style 'forward)
 
 ;;; `display-line-numbers-mode'
