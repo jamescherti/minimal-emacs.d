@@ -1825,7 +1825,6 @@ To configure the *persist-text-scale* package, add the following to your `~/.ema
 (use-package persist-text-scale
   :commands persist-text-scale-mode
   :init
-  (setq text-scale-mode-step 1.07)
   (persist-text-scale-mode 1))
 ```
 <!-- post-init.el:end -->

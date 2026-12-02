@@ -524,6 +524,7 @@ this stage of initialization."
  ;; might attempt to fetch from default repositories before it evaluates the
  ;; overridden variables in init.el. (This also offers the possibility to
  ;; download packages in post-early-init.el, for users who need it.)
+ package-native-compile t
  package-enable-at-startup nil  ; Let the init.el file handle this
  package-quickstart-file (expand-file-name "package-quickstart.el" user-emacs-directory)
  package-archives '(("melpa"        . "https://melpa.org/packages/")
