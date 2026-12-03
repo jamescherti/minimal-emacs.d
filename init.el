@@ -96,6 +96,9 @@
       ;; internal helper files. This provides a library-focused list.
       find-library-include-other-files nil
 
+      ;; Lower the threshold to catch minified files earlier.
+      so-long-threshold 6000
+
       ;; Disable evaluation of `eval' forms in file-local variables. This
       ;; reduces the risk of executing untrusted code when opening files.
       enable-local-eval nil)
