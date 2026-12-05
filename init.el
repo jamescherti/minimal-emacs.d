@@ -59,19 +59,6 @@
     (setq use-short-answers t)
   (advice-add 'yes-or-no-p :override #'y-or-n-p))
 
-;;; package.el
-
-(when (and (bound-and-true-p minimal-emacs-package-initialize-and-refresh)
-           (not (bound-and-true-p byte-compile-current-file)))
-  ;; Initialize and refresh package contents again if needed
-  (package-initialize)
-  (unless package-archive-contents
-    (package-refresh-contents))
-  (when (and (version< emacs-version "29.1")
-             (not (package-installed-p 'use-package)))
-    (package-install 'use-package))
-  (require 'use-package))
-
 ;;; Misc
 
 (setq undo-limit (* 13 160000)
@@ -105,6 +92,9 @@
 
 ;;  `prettify-symbols-mode': Show unprettified symbol at point
 (setq prettify-symbols-unprettify-at-point 'right-edge)
+
+;; Fix a known bug: https://github.com/emacs-evil/evil/issues/1983
+(setq evil-mode-buffers nil)
 
 ;;; Minibuffer
 
@@ -691,6 +681,19 @@ This should be called after changing `auto-save-list-file-prefix'."
 
 (with-eval-after-load 'dired
   (put 'dired-find-alternate-file 'disabled nil))
+
+;;; package.el
+
+(when (and (bound-and-true-p minimal-emacs-package-initialize-and-refresh)
+           (not (bound-and-true-p byte-compile-current-file)))
+  ;; Initialize and refresh package contents again if needed
+  (package-initialize)
+  (unless package-archive-contents
+    (package-refresh-contents))
+  (when (and (version< emacs-version "29.1")
+             (not (package-installed-p 'use-package)))
+    (package-install 'use-package))
+  (require 'use-package))
 
 ;;; Load post init
 
