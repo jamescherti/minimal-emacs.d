@@ -40,8 +40,6 @@ Excluding empty lines, comments, and docstrings, the minimal-emacs.d configurati
 *(The theme shown in the screenshot above is ef-melissa-light, which is part of the ef-themes collection available on MELPA.)*
 ![](https://www.jamescherti.com/misc/screenshot-minimal-emacs-1.png)
 *(The theme shown in the screenshot above is doom-one, which is part of the doom-themes collection available on MELPA.)*
-![](https://www.jamescherti.com/misc/screenshot-minimal-emacs-3.png)
-*(The theme shown in the screenshot above is the *[tomorrow-night-deepblue-theme.el](https://github.com/jamescherti/tomorrow-night-deepblue-theme.el)*, available on MELPA.)*
 
 ### Startup Performance
 
