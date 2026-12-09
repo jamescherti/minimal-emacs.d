@@ -14,7 +14,7 @@ In just a few minutes of applying what's in this README.md file, you will have a
 
 Building the *minimal-emacs.d* `init.el` and `early-init.el` was the result of **extensive research and testing** to fine-tune the best parameters and optimizations for an Emacs configuration. *(More information about the *minimal-emacs.d* features can be found here: [Features](#features).)*
 
-**NOTE: If this project helps your workflow, please consider supporting it by ⭐ starring minimal-emacs.d on GitHub and sharing it on your website, blog, Mastodon, Reddit, X, LinkedIn, or other social media platforms so other Emacs users can discover its benefits.**
+**NOTE: If this project helps your workflow, please consider supporting it by ⭐ starring [minimal-emacs.d on GitHub](https://github.com/jamescherti/minimal-emacs.d) and sharing it on your website, blog, Mastodon, Reddit, X, LinkedIn, or other social media platforms so other Emacs users can discover its benefits.**
 
 ### Looking for the ideal starter kit to customize Emacs?
 
@@ -2302,6 +2302,106 @@ To configure the `evil-matchit` package, add the following to your `~/.emacs.d/p
 ```
 <!-- post-init.el:end -->
 
+### Optimizing garbage collection
+
+The [gcmh](https://gitlab.com/koral/gcmh) package (Garbage Collector Magic Hack) optimizes Emacs' garbage collection behavior by adjusting the garbage collection threshold dynamically. During active use, it raises the threshold to reduce the frequency of garbage collections and minimize interruptions. When Emacs becomes idle, it lowers the threshold and triggers a collection, reclaiming memory at a convenient time.
+
+To configure **gcmh**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
+```emacs-lisp
+;; Gcmh (Garbage Collector Magic Hack) optimizes Emacs' garbage collection
+;; behavior by adjusting the garbage collection threshold dynamically. During
+;; active use, it raises the threshold to reduce the frequency of garbage
+;; collections and minimize interruptions. When Emacs becomes idle, it lowers
+;; the threshold and triggers a collection, reclaiming memory at a convenient
+;; time.
+(use-package gcmh
+  :commands gcmh-mode
+  :init
+  (gcmh-mode 1))
+```
+<!-- post-init.el:end -->
+
+### Highlighting delimiters by nesting depth
+
+The [rainbow-delimiters](https://github.com/Fanael/rainbow-delimiters) package provides a minor mode that highlights parentheses, brackets, and braces according to their nesting depth, with each level displayed in a distinct color. This makes it easier to identify matching delimiters, navigate code structure, and understand which statements are at a given depth.
+
+To configure **rainbow-delimiters**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
+```emacs-lisp
+;; The rainbow-delimiters package provides a minor mode that highlights
+;; parentheses, brackets, and braces according to their nesting depth, with
+;; each level displayed in a distinct color. This makes it easier to identify
+;; matching delimiters, navigate code structure, and understand which
+;; statements are at a given depth.
+(use-package rainbow-delimiters
+  :commands rainbow-delimiters-mode
+  :hook (emacs-lisp-mode . rainbow-delimiters-mode))
+```
+<!-- post-init.el:end -->
+
+### Indentation guide bars
+
+The [indent-bars](https://github.com/jdtsmith/indent-bars) package provides indentation guide-bars, which display vertical bars in the left margin to indicate the indentation level of each line. This makes it easier to see the structure of indented code at a glance.
+
+To configure **indent-bars**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
+```emacs-lisp
+;; The indent-bars package provides indentation guide-bars, which display
+;; vertical bars in the left margin to indicate the indentation level of each
+;; line. This makes it easier to see the structure of indented code at a
+;; glance.
+(use-package indent-bars
+  :commands indent-bars-mode
+  :hook (prog-mode . indent-bars-mode))
+```
+<!-- post-init.el:end -->
+
+### Automatic indentation
+
+The [dtrt-indent](https://github.com/jscheid/dtrt-indent) package detects the indentation style used in a file and sets your editor's indentation settings to match. It checks existing lines to tell whether the file uses tabs or spaces and what tab or indent width it uses, so new edits match the surrounding code.
+
+For example, suppose your default setting is 4 spaces, and you open a script that uses 2-space indentation. When you insert a new line inside a function or loop, dtrt-indent adjusts the indentation offset to 2 spaces instead of mixing 2-space and 4-space lines in the same file.
+
+To configure **dtrt-indent**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
+```emacs-lisp
+;; The dtrt-indent package detects the indentation style used in a file and sets
+;; your editor's indentation settings to match. It checks existing lines to tell
+;; whether the file uses tabs or spaces and what tab or indent width it uses, so
+;; new edits match the surrounding code.
+;;
+;; For example, suppose your default setting is 4 spaces, and you open a script
+;; that uses 2-space indentation. When you insert a new line inside a function
+;; or loop, dtrt-indent adjusts the indentation offset to 2 spaces instead of
+;; mixing 2-space and 4-space lines in the same file.
+(use-package dtrt-indent
+  :commands (dtrt-indent-mode
+             dtrt-indent-global-mode)
+  :init
+  (dtrt-indent-global-mode 1))
+```
+<!-- post-init.el:end -->
+
+### Expanding regions
+
+The [expand-region](https://github.com/magnars/expand-region.el) package grows the active region in code so you can select logical blocks without manual cursor movement. Calling the command repeatedly steps outward through larger syntactic units, such as words, strings, expressions, and blocks.
+
+To configure **expand-region**, add the following to `~/.emacs.d/post-init.el`:
+<!-- post-init.el:begin -->
+```emacs-lisp
+;; The expand-region package grows the active region in code so you can select
+;; logical blocks without manual cursor movement. Calling the command repeatedly
+;; steps outward through larger syntactic units, such as words, strings,
+;; expressions, and blocks.
+(use-package expand-region
+  :commands (er/expand-region
+             er/contract-region)
+  :init
+  (global-set-key (kbd "C-=") 'er/expand-region))
+```
+<!-- post-init.el:end -->
+
 ## Customizations: Before init (File: pre-init.el)
 
 NOTE: Using `straight.el` or Elpaca is **optional**. Emacs already has a built-in package manager.
@@ -2989,7 +3089,7 @@ Please share your configuration. It could serve as inspiration for other users.
 
 The *minimal-emacs.d* project has been written by [James Cherti](https://www.jamescherti.com/) and is distributed under terms of the GNU General Public License version 3, or, at your choice, any later version.
 
-Copyright (C) 2024-2026 [James Cherti](https://www.jamescherti.com)
+Copyright (C) 2024-2026 James Cherti
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
