@@ -6,7 +6,7 @@
 ;; URL: https://github.com/jamescherti/minimal-emacs.d
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: maint
-;; Version: 1.5.2
+;; Version: 1.6.0
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;; Commentary:

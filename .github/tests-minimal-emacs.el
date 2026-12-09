@@ -4,7 +4,7 @@
 ;; URL: https://github.com/jamescherti/minimal-emacs.d
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: maint
-;; Version: 1.5.2
+;; Version: 1.6.0
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;; Verify README elisp blocks and init files by byte-compiling them.
@@ -146,7 +146,7 @@ Returns the absolute file name of the materialized file."
        ";; URL: https://github.com/jamescherti/minimal-emacs.d\n"
        ";; Package-Requires: ((emacs \"29.1\"))\n"
        ";; Keywords: maint\n"
-       ";; Version: 1.5.2\n"
+       ";; Version: 1.6.0\n"
        ";; SPDX-License-Identifier: GPL-3.0-or-later\n\n"
        ";;; Commentary:\n"
        (format ";; %s\n" desc)
