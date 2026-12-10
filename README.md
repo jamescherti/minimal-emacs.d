@@ -2353,15 +2353,18 @@ To configure **indent-bars**, add the following to `~/.emacs.d/post-init.el`:
 ;; glance.
 (use-package indent-bars
   :commands indent-bars-mode
-  :hook (prog-mode . indent-bars-mode))
+  :hook ((python-mode . indent-bars-mode)
+         (python-ts-mode . indent-bars-mode)
+         (yaml-mode . indent-bars-mode)
+         (yaml-ts-mode . indent-bars-mode)))
 ```
 <!-- post-init.el:end -->
 
-### Automatic indentation
+### Automatic detect the indentation style
 
 The [dtrt-indent](https://github.com/jscheid/dtrt-indent) package detects the indentation style used in a file and sets your editor's indentation settings to match. It checks existing lines to tell whether the file uses tabs or spaces and what tab or indent width it uses, so new edits match the surrounding code.
 
-For example, suppose your default setting is 4 spaces, and you open a script that uses 2-space indentation. When you insert a new line inside a function or loop, dtrt-indent adjusts the indentation offset to 2 spaces instead of mixing 2-space and 4-space lines in the same file.
+For example, suppose your default setting is 4 spaces, and you open a script that uses 2-space indentation. When you insert a new line inside a function or loop, *dtrt-indent* adjusts the indentation offset to 2 spaces instead of mixing 2-space and 4-space lines in the same file.
 
 To configure **dtrt-indent**, add the following to `~/.emacs.d/post-init.el`:
 <!-- post-init.el:begin -->
@@ -2397,8 +2400,7 @@ To configure **expand-region**, add the following to `~/.emacs.d/post-init.el`:
 (use-package expand-region
   :commands (er/expand-region
              er/contract-region)
-  :init
-  (global-set-key (kbd "C-=") 'er/expand-region))
+  :bind ("C-=" . er/expand-region))
 ```
 <!-- post-init.el:end -->
 
