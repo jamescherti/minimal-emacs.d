@@ -124,17 +124,43 @@ Note that this should end with a directory separator.")
 ;; Prefer loading newer compiled files
 (setq load-prefer-newer t)
 
-(defvar minimal-emacs--success nil)
+(defvar minimal-emacs--init-loaded nil)
+(defvar minimal-emacs--early-init-loaded nil)
 (defun minimal-emacs--check-success ()
-  "Verify that the Emacs configuration has loaded successfully."
-  (unless minimal-emacs--success
-    (cond
-     ((or (file-exists-p (expand-file-name "~/.emacs.el"))
-          (file-exists-p (expand-file-name "~/.emacs")))
-      (error "Emacs ignored loading 'init.el'. Please ensure that files such as ~/.emacs or ~/.emacs.el do not exist, as they may be preventing Emacs from loading the 'init.el' file"))
+  "Verify that the Emacs configuration has loaded successfully.
+Exit Emacs with a non-zero exit status if a startup issue is detected.
 
-     (t
-      (error "Configuration error. Debug by starting Emacs with: --debug-init")))))
+Note: neither `error' nor `display-warning' can make Emacs exit during
+startup; errors raised from `emacs-startup-hook' are caught by the
+top-level error handler, so `kill-emacs' is required."
+  (let ((problem
+         (cond
+          ;; Check early-init first: when early-init.el fails, init.el also
+          ;; fails, so the more specific diagnosis comes first.
+          ((not (bound-and-true-p minimal-emacs--early-init-loaded))
+           (concat "Startup failed: the early-init.el file failed to "
+                   "load. Debug by starting Emacs with: --debug-init"))
+
+          ((not (bound-and-true-p minimal-emacs--init-loaded))
+           (if (or (file-exists-p (expand-file-name "~/.emacs.el"))
+                   (file-exists-p (expand-file-name "~/.emacs")))
+               (concat "Emacs ignored loading 'init.el'. Please ensure that "
+                       "files such as ~/.emacs or ~/.emacs.el do not exist, as "
+                       "they may be preventing Emacs from loading "
+                       "the 'init.el' file")
+             (concat "Startup failed: the init.el file failed to "
+                     "load. Debug by starting Emacs with: --debug-init")))
+
+          ((bound-and-true-p init-file-had-error)
+           (format (concat "Startup failed while loading %s. Debug by "
+                           "starting Emacs with: --debug-init")
+                   (or user-init-file "the init file"))))))
+    (when problem
+      (display-warning 'minimal-emacs problem :error)
+      ;; Ensure the reason is visible on the terminal before exiting
+      (message "%s" problem)
+      (sit-for 0.5)
+      (kill-emacs 1))))
 
 (unless noninteractive
   (add-hook 'emacs-startup-hook #'minimal-emacs--check-success 102))
@@ -540,6 +566,8 @@ this stage of initialization."
 
 (when minimal-emacs-load-post-early-init
   (minimal-emacs-load-user-init "post-early-init.el"))
+
+(setq minimal-emacs--early-init-loaded t)
 
 ;; Local variables:
 ;; byte-compile-warnings: (not free-vars)
